@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desktop Messenger</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/chat.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 사이드바 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="window-controls">
+                    <button class="window-btn minimize-btn" id="minimizeBtn" title="최소화">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <button class="window-btn maximize-btn" id="maximizeBtn" title="최대화/복원">
+                        <i class="fas fa-square"></i>
+                    </button>
+                    <button class="window-btn close-btn" id="closeBtn" title="닫기">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="app-logo">
+                    <i class="fas fa-comments"></i>
+                    <span>Messenger</span>
+                </div>
+                <div class="user-profile" id="userProfile">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">사용자</div>
+                        <div class="user-status online">온라인</div>
+                    </div>
+                    <button class="settings-btn" id="settingsBtn" title="전체 설정">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="logout-btn" id="logoutBtn" title="로그아웃">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="채팅방 검색..." id="searchInput">
+                    </div>
+                </div>
+                
+                <div class="chat-list" id="chatList">
+                    <!-- 채팅방 목록이 여기에 동적으로 추가됩니다 -->
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="btn-new-chat" id="newChatBtn">
+                    <i class="fas fa-plus"></i>
+                    새 채팅
+                </button>
+            </div>
+        </div>
+        
+        <!-- 메인 채팅 영역 -->
+        <div class="main-content">
+            <div class="chat-header" id="chatHeader">
+                <div class="chat-info">
+                    <div class="chat-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="chat-details">
+                        <div class="chat-name">채팅방을 선택해주세요</div>
+                        <div class="chat-status">채팅을 시작하려면 왼쪽에서 채팅방을 선택하세요</div>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button class="action-btn" id="participantsBtn" title="참여자 목록">
+                        <i class="fas fa-users"></i>
+                    </button>
+                    <button class="action-btn" id="chatSettingsBtn" title="채팅방 설정">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message">
+                    <div class="welcome-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h2>Desktop Messenger에 오신 것을 환영합니다!</h2>
+                    <p>친구들과 실시간으로 채팅을 시작해보세요.</p>
+                </div>
+            </div>
+            
+            <div class="chat-input-container" id="chatInputContainer">
+                <div class="attached-files" id="attachedFiles"></div>
+                <div class="chat-input">
+                    <button class="attachment-btn" title="파일 첨부" id="attachmentBtn">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <input type="file" id="fileInput" style="display: none;" multiple accept="*/*">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="messageInput" 
+                            placeholder="메시지를 입력하세요..." 
+                            rows="1"
+                        ></textarea>
+                        <button class="emoji-btn" title="이모티콘" id="emojiBtn">
+                            <i class="fas fa-smile"></i>
+                        </button>
+                    </div>
+                    <button class="send-btn" id="sendBtn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 업데이트 알림 -->
+    <div class="update-notification" id="updateNotification" style="display: none;">
+        <div class="update-content">
+            <div class="update-icon">
+                <i class="fas fa-download"></i>
+            </div>
+            <div class="update-text">
+                <div class="update-title">업데이트 사용 가능</div>
+                <div class="update-message" id="updateMessage">새로운 버전을 다운로드할 수 있습니다.</div>
+                <div class="update-progress" id="updateProgress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+            </div>
+            <div class="update-actions">
+                <button class="btn-update" id="updateBtn">업데이트</button>
+                <button class="btn-close-update" id="closeUpdateBtn">×</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 컴포넌트들 로드 -->
+    <div id="modals-container"></div>
+    <div id="context-menu-container"></div>
+    <div id="emoji-picker-container"></div>
+    <div id="drag-overlay-container"></div>
+    
+    <!-- WebSocket 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    
+    <!-- JavaScript 로드 -->
+    <script src="../js/api.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/websocket-client.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/chat.js"></script>
+    <script src="../js/emoji.js"></script>
+    <script src="../js/file.js"></script>
+    <script src="../js/updater.js"></script>
+    <script src="../js/app.js"></script>
+    
+    <script>
+        // 페이지 로드 시 인증 상태 확인
+        window.addEventListener('load', () => {
+            console.log('chat.html 페이지 로드됨');
+            
+            if (!checkAuthStatus()) {
+                console.log('인증되지 않은 상태, 로그인 페이지로 이동');
+                redirectToLogin();
+                return;
+            }
+            
+            console.log('인증 상태 확인됨');
+            
+            // 현재 사용자 정보로 UI 업데이트
+            const currentUser = window.apiClient.getCurrentUser();
+            console.log('getCurrentUser 결과:', currentUser);
+            
+            if (currentUser) {
+                updateUserProfile(currentUser);
+            } else {
+                console.error('getCurrentUser가 null을 반환했습니다');
+            }
+            
+            // 채팅 시스템 초기화
+            initializeChats();
+        });
+        
+        // 사용자 프로필 UI 업데이트
+        function updateUserProfile(user) {
+            console.log('updateUserProfile 호출됨, user:', user);
+            
+            if (!user) {
+                console.error('user 객체가 null 또는 undefined입니다');
+                return;
+            }
+            
+            const userNameElement = document.querySelector('.user-name');
+            const userStatusElement = document.querySelector('.user-status');
+            
+            if (userNameElement) {
+                const displayName = user.displayName || user.username || '사용자';
+                userNameElement.textContent = displayName;
+                console.log('사용자 이름 설정됨:', displayName);
+            }
+            
+            if (userStatusElement) {
+                const status = user.status || 'OFFLINE';
+                userStatusElement.textContent = getStatusText(status);
+                userStatusElement.className = `user-status ${status.toLowerCase()}`;
+                console.log('사용자 상태 설정됨:', status);
+            }
+        }
+        
+        // 상태 텍스트 변환
+        function getStatusText(status) {
+            const statusMap = {
+                'ONLINE': '온라인',
+                'OFFLINE': '오프라인',
+                'AWAY': '자리비움',
+                'BUSY': '바쁨'
+            };
+            return statusMap[status] || '오프라인';
+        }
+        
+        // 로그아웃 버튼 이벤트 처리
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                await window.apiClient.logout();
+                redirectToLogin();
+            } catch (error) {
+                console.error('로그아웃 실패:', error);
+                // 에러가 발생해도 로컬 데이터는 정리하고 로그인 페이지로 이동
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('currentUser');
+                redirectToLogin();
+            }
+        });
+        
+        // 새 채팅 버튼 이벤트 처리
+        document.getElementById('newChatBtn').addEventListener('click', () => {
+            console.log('새 채팅 버튼 클릭됨');
+            showNewChatModal();
+        });
+        
+        // 창 컨트롤 버튼 이벤트 처리
+        document.getElementById('minimizeBtn').addEventListener('click', () => {
+            if (window.electronAPI) {
+                window.electronAPI.minimizeWindow();
+            }
+        });
+        
+        document.getElementById('maximizeBtn').addEventListener('click', () => {
+            if (window.electronAPI) {
+                window.electronAPI.maximizeWindow();
+            }
+        });
+        
+        document.getElementById('closeBtn').addEventListener('click', () => {
+            if (window.electronAPI) {
+                window.electronAPI.closeWindow();
+            }
+        });
+    </script>
+</body>
+</html> 

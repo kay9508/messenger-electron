@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desktop Messenger - 로그인</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .app-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .login-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .login-btn:disabled {
+            background: var(--border-color);
+            cursor: not-allowed;
+        }
+
+        .register-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .register-link:hover {
+            color: var(--primary-color);
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            margin-left: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* 창 컨트롤 버튼 */
+        .window-controls {
+            position: fixed;
+            top: 0;
+            right: 0;
+            display: none; /* 기본 창 프레임 사용 시 숨김 */
+            z-index: 1000;
+            -webkit-app-region: no-drag;
+        }
+
+        .window-btn {
+            width: 46px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .window-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .close-btn:hover {
+            background: #e81123;
+            color: white;
+        }
+        
+        /* 드래그 가능한 영역 */
+        .drag-area {
+            -webkit-app-region: drag;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 32px;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <div class="drag-area"></div>
+    <div class="window-controls">
+        <button class="window-btn minimize-btn" id="minimizeBtn" title="최소화">
+            <i class="fas fa-minus"></i>
+        </button>
+        <button class="window-btn maximize-btn" id="maximizeBtn" title="최대화/복원">
+            <i class="fas fa-square"></i>
+        </button>
+        <button class="window-btn close-btn" id="closeBtn" title="닫기">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <div class="login-container">
+        <div class="logo">
+            <i class="fas fa-comments"></i>
+        </div>
+        <h1 class="app-title">Desktop Messenger</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('login', event)">로그인</button>
+            <button class="tab" onclick="switchTab('register', event)">회원가입</button>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <!-- 로그인 탭 -->
+        <div class="tab-content active" id="loginTab">
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">사용자명</label>
+                    <input type="text" id="loginUsername" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">비밀번호</label>
+                    <input type="password" id="loginPassword" name="password" required>
+                </div>
+                <button type="submit" class="login-btn" id="loginBtn">
+                    로그인
+                    <i class="fas fa-spinner fa-spin loading" id="loginLoading"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- 회원가입 탭 -->
+        <div class="tab-content" id="registerTab">
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerUsername">사용자명</label>
+                    <input type="text" id="registerUsername" name="username" required minlength="3" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">이메일</label>
+                    <input type="email" id="registerEmail" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerDisplayName">표시 이름 (선택사항)</label>
+                    <input type="text" id="registerDisplayName" name="displayName">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">비밀번호</label>
+                    <input type="password" id="registerPassword" name="password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">비밀번호 확인</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                </div>
+                <button type="submit" class="login-btn" id="registerBtn">
+                    회원가입
+                    <i class="fas fa-spinner fa-spin loading" id="registerLoading"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // 탭 전환 함수
+        function switchTab(tabName, event) {
+            // 모든 탭과 탭 콘텐츠 비활성화
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // 선택된 탭과 콘텐츠 활성화
+            if (event && event.target) {
+                // 클릭 이벤트로 호출된 경우
+            event.target.classList.add('active');
+            } else {
+                // 프로그래밍적으로 호출된 경우 해당 탭 버튼 찾기
+                const tabButton = document.querySelector(`[onclick*="${tabName}"]`);
+                if (tabButton) {
+                    tabButton.classList.add('active');
+                }
+            }
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // 에러 메시지 숨기기
+            hideError();
+        }
+
+        // 에러 메시지 표시
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        // 에러 메시지 숨기기
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        // 로딩 상태 설정
+        function setLoading(formType, isLoading) {
+            const btn = document.getElementById(formType + 'Btn');
+            const loading = document.getElementById(formType + 'Loading');
+            
+            btn.disabled = isLoading;
+            loading.style.display = isLoading ? 'inline-block' : 'none';
+        }
+
+        // 로그인 폼 처리
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideError();
+            setLoading('login', true);
+
+            const formData = new FormData(e.target);
+            const credentials = {
+                username: formData.get('username'),
+                password: formData.get('password')
+            };
+
+            try {
+                const response = await window.apiClient.login(credentials);
+                console.log('로그인 성공:', response);
+                
+                // 채팅 페이지로 이동
+                window.location.href = 'chat.html';
+            } catch (error) {
+                console.error('로그인 실패:', error);
+                showError(error.message || '로그인에 실패했습니다.');
+            } finally {
+                setLoading('login', false);
+            }
+        });
+
+        // 회원가입 폼 처리
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideError();
+
+            const formData = new FormData(e.target);
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+
+            // 비밀번호 확인
+            if (password !== confirmPassword) {
+                showError('비밀번호가 일치하지 않습니다.');
+                return;
+            }
+
+            setLoading('register', true);
+
+            const userData = {
+                username: formData.get('username'),
+                email: formData.get('email'),
+                password: password,
+                displayName: formData.get('displayName') || formData.get('username')
+            };
+
+            try {
+                const response = await window.apiClient.register(userData);
+                console.log('회원가입 성공:', response);
+                
+                // 로그인 탭으로 전환하고 성공 메시지 표시
+                switchTab('login');
+                showError('회원가입이 완료되었습니다. 로그인해주세요.');
+                document.getElementById('errorMessage').style.background = '#efe';
+                document.getElementById('errorMessage').style.color = '#363';
+                
+                // 폼 초기화
+                document.getElementById('registerForm').reset();
+            } catch (error) {
+                console.error('회원가입 실패:', error);
+                showError(error.message || '회원가입에 실패했습니다.');
+            } finally {
+                setLoading('register', false);
+            }
+        });
+
+        // 페이지 로드 시 인증 상태 확인
+        window.addEventListener('load', () => {
+            if (checkAuthStatus()) {
+                // 이미 로그인된 상태라면 채팅 페이지로 이동
+                window.location.href = 'chat.html';
+            }
+        });
+        
+        // 창 컨트롤 버튼 이벤트 처리
+        document.getElementById('minimizeBtn').addEventListener('click', () => {
+            if (window.electronAPI) {
+                window.electronAPI.minimizeWindow();
+            }
+        });
+        
+        document.getElementById('maximizeBtn').addEventListener('click', () => {
+            if (window.electronAPI) {
+                window.electronAPI.maximizeWindow();
+            }
+        });
+        
+        document.getElementById('closeBtn').addEventListener('click', () => {
+            if (window.electronAPI) {
+                window.electronAPI.closeWindow();
+            }
+        });
+    </script>
+</body>
+</html> 

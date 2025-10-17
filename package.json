@@ -1,0 +1,85 @@
+{
+  "name": "desktop-messenger",
+  "version": "1.1.0",
+  "description": "현대적인 데스크톱 메신저 애플리케이션",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "build-win": "electron-builder --win",
+    "build-mac": "electron-builder --mac",
+    "build-linux": "electron-builder --linux",
+    "build-portable": "electron-builder --win portable",
+    "draft": "electron-builder --publish=never"
+  },
+  "keywords": [
+    "messenger",
+    "chat",
+    "desktop",
+    "electron"
+  ],
+  "author": "Desktop Messenger App",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4",
+    "electron-packager": "^17.1.2"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.7.2"
+  },
+  "build": {
+    "appId": "com.desktmessenger.app",
+    "productName": "Desktop Messenger",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "!renderer/js/api-client.js",
+      "!**/node_modules/**",
+      "!**/build/**",
+      "!**/dist/**",
+      "!**/.idea/**",
+      "!**/.gradle/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "verifyUpdateCodeSignature": false,
+      "publisherName": "Desktop Messenger",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Desktop Messenger"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        }
+      ],
+      "category": "public.app-category.social-networking"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        }
+      ]
+    }
+  }
+}
