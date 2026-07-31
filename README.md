@@ -6,6 +6,9 @@
 ![Electron](https://img.shields.io/badge/Electron-27.0.0-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
+> **커밋 히스토리 안내** — 이 저장소는 사내 GitLab 에서 이관하면서 개발 히스토리가
+> 단일 커밋으로 압축되었습니다. 이관 이후의 변경은 정상적으로 기록됩니다.
+
 ## 🚀 주요 기능
 
 - **현대적인 UI/UX**: 깔끔하고 직관적인 인터페이스
@@ -17,53 +20,83 @@
 - **다크 모드**: 시스템 테마 자동 감지
 - **키보드 단축키**: 생산성을 위한 단축키 지원
 
-## 📸 스크린샷
+## 🏗️ 구조
 
-### 메인 인터페이스
-- 왼쪽 사이드바: 채팅방 목록과 검색 기능
-- 오른쪽 메인 영역: 채팅 메시지와 입력 필드
-- 상단 헤더: 현재 채팅방 정보와 액션 버튼들
+데스크톱 클라이언트와 API 서버가 한 저장소에 있습니다.
 
-### 주요 UI 요소
-- **채팅방 목록**: 아바타, 이름, 마지막 메시지, 시간, 읽지 않은 메시지 수
-- **메시지 영역**: 말풍선 스타일의 메시지, 시간 표시, 애니메이션 효과
-- **입력 영역**: 파일 첨부, 이모티콘, 자동 크기 조절 텍스트 입력
+```
+messenger-electron/
+├── main.js, renderer/          Electron 클라이언트
+│   ├── js/api.js               REST 호출 + 토큰 보관
+│   ├── js/websocket-client.js  실시간 메시지 수신
+│   ├── js/chat.js, ui.js       채팅 화면
+│   └── pages/                  로그인 · 채팅
+│
+└── src/main/java/com/sy/messenger/   Spring Boot API
+    ├── config/                 JWT 필터 · Security · WebSocket
+    ├── controller/             인증 · 채팅방 · 메시지 · 사용자
+    ├── entity/                 User · ChatRoom · ChatRoomUser · Message
+    ├── repository/             Spring Data JPA
+    └── service/                도메인 로직
+```
+
+인증은 JWT 를 쓰고, `JwtAuthenticationFilter` 가 요청마다 토큰을 검증합니다.
+세션을 두지 않는 `STATELESS` 구성이라 서버를 수평 확장해도 로그인 상태가 유지됩니다.
+메시지는 REST 로 보내고 WebSocket 으로 받습니다.
 
 ## 🛠️ 기술 스택
 
-- **Electron**: 데스크톱 앱 프레임워크
-- **HTML/CSS/JavaScript**: 프론트엔드 기술
-- **Font Awesome**: 아이콘
-- **Inter Font**: 타이포그래피
+| 영역 | 사용 기술 |
+|---|---|
+| 데스크톱 클라이언트 | Electron, HTML/CSS/JavaScript |
+| API 서버 | Java 17, Spring Boot 2.7, Spring Security, Spring WebSocket |
+| 영속성 | Spring Data JPA, QueryDSL, PostgreSQL |
+| 인증 | JJWT (HMAC-SHA256) |
+| 배포 | Docker, docker-compose |
 
 ## 📦 설치 및 실행
 
 ### 필수 요구사항
-- Node.js 16.0.0 이상
-- npm 또는 yarn
 
-### 설치 방법
+- Node.js 16 이상
+- **JDK 17** — Gradle 8.13 이 JDK 24 이상에서 동작하지 않으므로 17 로 실행하세요
+- Docker (PostgreSQL 을 컨테이너로 띄우는 경우)
 
-1. **저장소 클론**
-   ```bash
-   git clone <repository-url>
-   cd desktop-messenger
-   ```
+### 실행
 
-2. **의존성 설치**
-   ```bash
-   npm install
-   ```
+```bash
+git clone https://github.com/kay9508/messenger-electron.git
+cd messenger-electron
 
-3. **개발 모드 실행**
-   ```bash
-   npm run dev
-   ```
+# 1. DB + API 서버
+docker compose up -d
 
-4. **프로덕션 실행**
-   ```bash
-   npm start
-   ```
+# 또는 API 서버를 직접 실행
+./gradlew bootRun
+
+# 2. 데스크톱 클라이언트
+npm install
+npm run dev
+```
+
+### 환경 변수
+
+기본값은 로컬 개발용입니다. **운영에서는 `JWT_SECRET` 을 반드시 지정하세요** — 기본값이 알려지면 누구나 토큰을 위조할 수 있습니다.
+
+| 변수 | 기본값 | 설명 |
+|---|---|---|
+| `JWT_SECRET` | 로컬 개발용 문자열 | JWT 서명 키 |
+| `JWT_EXPIRATION` | `86400000` | 토큰 만료(ms) |
+| `DB_URL` | `jdbc:postgresql://postgres:5432/messenger_db` | DB 접속 URL |
+| `DB_USERNAME` / `DB_PASSWORD` | `messenger_user` / `messenger_password` | DB 계정 |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | 허용 출처(쉼표 구분) |
+| `SERVER_PORT` | `8080` | API 포트 |
+
+### 테스트
+
+```bash
+./gradlew test
+```
 
 ## 🔨 빌드
 
