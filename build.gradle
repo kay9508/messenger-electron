@@ -4,11 +4,15 @@ plugins {
     id 'io.spring.dependency-management' version '1.0.15.RELEASE'
 }
 
-group = 'com.example'
+group = 'com.sy'
 version = '0.0.1-SNAPSHOT'
 
 java {
-    sourceCompatibility = '11'
+    // 주변 JDK 에 따라 컴파일 결과가 달라지지 않도록 툴체인으로 고정한다.
+    // (Gradle 8.13 자체는 JDK 24+ 에서 동작하지 않으므로 JDK 17 로 실행할 것)
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
 }
 
 configurations {
@@ -43,6 +47,8 @@ dependencies {
     annotationProcessor 'javax.persistence:javax.persistence-api'
     
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
 test {
