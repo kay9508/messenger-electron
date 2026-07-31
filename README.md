@@ -6,9 +6,6 @@
 ![Electron](https://img.shields.io/badge/Electron-27.0.0-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-> **커밋 히스토리 안내** — 이 저장소는 사내 GitLab 에서 이관하면서 개발 히스토리가
-> 단일 커밋으로 압축되었습니다. 이관 이후의 변경은 정상적으로 기록됩니다.
-
 ## 🚀 주요 기능
 
 - **현대적인 UI/UX**: 깔끔하고 직관적인 인터페이스
