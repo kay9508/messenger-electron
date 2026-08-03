@@ -24,6 +24,9 @@ services:
       - postgres
     environment:
       SPRING_PROFILES_ACTIVE: production
+      # 컨테이너 안에서는 서비스명으로 접속한다.
+      # application.yml 의 기본값은 로컬 실행용(localhost)이라 여기서 덮어써야 한다.
+      DB_URL: jdbc:postgresql://postgres:5432/messenger_db
     networks:
       - messenger-network
     restart: unless-stopped
