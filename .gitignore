@@ -18,6 +18,8 @@ dist/
 
 # Package files
 *.jar
+# Gradle 래퍼 jar 는 예외. 저장소에 포함해야 clone 후 ./gradlew 가 동작한다.
+!gradle/wrapper/gradle-wrapper.jar
 
 # Maven
 target/
@@ -27,8 +29,9 @@ dist/
 .idea/
 
 # gradle
+# .gradle/ 은 로컬 캐시라 무시하지만, gradle/wrapper 는 저장소에 포함해야 한다.
+# 래퍼가 없으면 clone 받은 사람이 ./gradlew 를 실행할 수 없다.
 .gradle/
-gradle/
 
 build/
 
