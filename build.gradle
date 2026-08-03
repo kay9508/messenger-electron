@@ -55,16 +55,19 @@ test {
     useJUnitPlatform()
 }
 
-def querydslDir = "$buildDir/generated/sources/annotationProcessor/java/main"
+// QueryDSL 이 생성하는 Q 클래스 위치.
+// buildDir 와 options.annotationProcessorGeneratedSourcesDirectory 는
+// Gradle 9 에서 제거된 API 라, 현행 방식으로 바꿔 상위 버전에서도 평가되게 한다.
+def querydslDir = layout.buildDirectory.dir("generated/sources/annotationProcessor/java/main")
 
 sourceSets {
     main.java.srcDir querydslDir
 }
 
-compileJava {
-    options.annotationProcessorGeneratedSourcesDirectory = file(querydslDir)
+tasks.named('compileJava') {
+    options.generatedSourceOutputDirectory = querydslDir
 }
 
-clean {
-    delete file(querydslDir)
+tasks.named('clean') {
+    delete querydslDir
 } 
